@@ -9,21 +9,33 @@ import XCTest
 
 class RemoteFeedLoader{
     func load(){
-        HTTPClient.shared.requestedUrl = URL(string: "https://dummyjson.com/")
+        HTTPClient.shared.get(from: URL(string: "https://dummyjson.com/")!)
     }
 }
 
 class HTTPClient{
-    static let shared = HTTPClient()
+    static var shared = HTTPClient()
     
-    private init(){}
+    func get(from url : URL){
+        
+    }
+
+}
+
+class HTTPClientSpy : HTTPClient{
+    
+    override func get(from url : URL){
+        requestedUrl = url
+    }
+    
     var requestedUrl : URL?
 }
 
  class RemoteFeedLoaderTests: XCTestCase {
 
      func test_init_withNoURLRequested() {
-         let client = HTTPClient.shared
+         let client = HTTPClientSpy()
+         HTTPClient.shared = client
          
          _ = RemoteFeedLoader()
          
@@ -31,7 +43,8 @@ class HTTPClient{
      }
      
      func test_load_withURLRequested() {
-         let client = HTTPClient.shared
+         let client = HTTPClientSpy()
+         HTTPClient.shared = client
          let sut = RemoteFeedLoader()
          sut.load()
          
