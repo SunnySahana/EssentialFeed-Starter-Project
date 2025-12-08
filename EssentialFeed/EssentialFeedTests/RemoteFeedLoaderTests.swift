@@ -26,36 +26,43 @@ protocol HTTPClient{
 
 }
 
-class HTTPClientSpy : HTTPClient{
-    
-    func get(from url : URL){
-        requestedUrl = url
-    }
-    
-    var requestedUrl : URL?
-}
-
-
  class RemoteFeedLoaderTests: XCTestCase {
 
      func test_init_withNoURLRequested() {
-         
-         let client = HTTPClientSpy()
-         
-         _ = RemoteFeedLoader(client: client)
+         let (_, client) = makeSUV()
          
          XCTAssertNil(client.requestedUrl)
      }
      
      func test_load_withURLRequested() {
          let url = URL(string :"https://1-given.com")!
-         let client = HTTPClientSpy()
-         let sut = RemoteFeedLoader(url: url, client: client)
+         let (sut, client) = makeSUV()
          sut.load()
          
          XCTAssertEqual(client.requestedUrl, url)
          
      }
+     
+     //helpers
+     
+     private func makeSUV(url: URL = URL(string :"https://1-given.com")!) -> (RemoteFeedLoader, HTTPClientSpy){
+         let client = HTTPClientSpy()
+         let sut = RemoteFeedLoader(url: url, client: client)
+         
+         return (sut,client)
+         
+     }
+     
+     private class HTTPClientSpy : HTTPClient{
+         
+         var requestedUrl : URL?
+         func get(from url : URL){
+             requestedUrl = url
+         }
+         
+        
+     }
+
      
 
 }
